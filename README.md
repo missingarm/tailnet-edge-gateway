@@ -38,7 +38,7 @@ flowchart LR
 
 - A VPS (2 vCPU / 2 GB is plenty) running Debian 12+ with Docker
 - A domain with DNS you control
-- A home server (Raspberry Pi 5 works great). See [pi5-selfhosted-stack](https://github.com/Alh1nai/pi5-selfhosted-stack)
+- A home server (Raspberry Pi 5 works great). See [pi5-selfhosted-stack](https://github.com/missingarm/pi5-selfhosted-stack)
 
 ## Deploy
 
@@ -47,7 +47,7 @@ flowchart LR
 
 **2. Harden the VPS** (as root, after adding your SSH key):
 ```bash
-git clone https://github.com/Alh1nai/tailnet-edge-gateway && cd tailnet-edge-gateway
+git clone https://github.com/missingarm/tailnet-edge-gateway && cd tailnet-edge-gateway
 sudo bash scripts/harden-host.sh
 ```
 
@@ -117,7 +117,7 @@ docker compose restart headscale   # after ACL changes
 
 ## Credits
 
-Built together by [@Alh1nai](https://github.com/Alh1nai) and a friend as part of our [homelab](https://github.com/Alh1nai/homelab).
+Maintained by [@missingarm](https://github.com/missingarm), with contributions from [@Alh1nai](https://github.com/Alh1nai). Part of the [homelab](https://github.com/missingarm/homelab).
 
 ## License
 
