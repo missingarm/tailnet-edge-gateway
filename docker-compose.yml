@@ -1,0 +1,42 @@
+# tailnet-edge-gateway
+# Public front door on a small VPS: Caddy (auto-HTTPS) + headscale (self-hosted
+# Tailscale control server with embedded DERP relay).
+# Home services are reached over the WireGuard tailnet. No ports are opened at home.
+
+services:
+  headscale:
+    image: headscale/headscale:${HEADSCALE_VERSION}
+    container_name: headscale
+    command: serve
+    restart: unless-stopped
+    volumes:
+      - ./headscale/config:/etc/headscale:ro
+      - ./headscale/data:/var/lib/headscale
+      - ./headscale/run:/var/run/headscale
+    ports:
+      - "127.0.0.1:8080:8080"   # API / control plane, only Caddy talks to it
+      - "127.0.0.1:9090:9090"   # metrics
+      - "3478:3478/udp"         # STUN for the embedded DERP relay
+    healthcheck:
+      test: ["CMD", "headscale", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:${CADDY_VERSION}
+    container_name: caddy
+    restart: unless-stopped
+    # Host networking so Caddy can reach the tailnet (tailscale0) and headscale on localhost.
+    network_mode: host
+    env_file: .env
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - headscale
+
+volumes:
+  caddy_data:
+  caddy_config:

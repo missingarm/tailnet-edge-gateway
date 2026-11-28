@@ -1,0 +1,6 @@
+.env
+headscale/config/
+headscale/data/
+headscale/run/
+*.key
+*.sqlite*
