@@ -1,0 +1,27 @@
+// Tailnet access policy (HuJSON: comments + trailing commas allowed).
+// Replace "admin@" with your headscale username followed by "@".
+{
+  "groups": {
+    "group:admins": ["admin@"],
+  },
+
+  "tagOwners": {
+    "tag:edge": ["group:admins"],   // the VPS
+    "tag:home": ["group:admins"],   // the home server
+  },
+
+  "acls": [
+    // Your own devices can reach everything
+    { "action": "accept", "src": ["group:admins"], "dst": ["*:*"] },
+
+    // The edge VPS may reach ONLY the published service ports on the home server
+    {
+      "action": "accept",
+      "src": ["tag:edge"],
+      "dst": ["tag:home:5678,8080,8081,8096,5055"],
+    },
+
+    // The home server may push backups to the VPS over SSH
+    { "action": "accept", "src": ["tag:home"], "dst": ["tag:edge:22"] },
+  ],
+}
