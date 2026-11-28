@@ -115,6 +115,10 @@ docker compose restart headscale   # after ACL changes
     └── render-config.sh        # .env → headscale config
 ```
 
+## Credits
+
+Built together by [@Alh1nai](https://github.com/Alh1nai) and a friend as part of our [homelab](https://github.com/Alh1nai/homelab).
+
 ## License
 
 MIT
