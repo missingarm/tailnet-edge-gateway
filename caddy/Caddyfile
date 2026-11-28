@@ -1,0 +1,63 @@
+# Caddy reads {$VAR} from the environment (loaded from .env by docker compose).
+
+{
+	email {$ACME_EMAIL}
+}
+
+# Reusable: forward to a port on the home node over the tailnet
+(home) {
+	reverse_proxy {$HOME_NODE_IP}:{args[0]}
+}
+
+# Security headers for everything public
+(headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# ---------- Tailnet control plane (runs on this VPS) ----------
+{$HEADSCALE_DOMAIN} {
+	import headers
+	reverse_proxy 127.0.0.1:8080
+}
+
+# ---------- Services on the home node, via the tunnel ----------
+n8n.{$BASE_DOMAIN} {
+	import headers
+	# Webhooks are reachable from the tailnet only; the editor UI uses n8n's own login.
+	@publicWebhook {
+		path /webhook/* /webhook-test/*
+		not remote_ip {$TAILNET_CIDR}
+	}
+	respond @publicWebhook 403
+	import home 5678
+}
+
+nextcloud.{$BASE_DOMAIN} {
+	import headers
+	redir /.well-known/carddav /remote.php/dav 301
+	redir /.well-known/caldav /remote.php/dav 301
+	request_body {
+		max_size 10GB
+	}
+	import home 8080
+}
+
+vault.{$BASE_DOMAIN} {
+	import headers
+	import home 8081
+}
+
+jellyfin.{$BASE_DOMAIN} {
+	import headers
+	import home 8096
+}
+
+requests.{$BASE_DOMAIN} {
+	import headers
+	import home 5055
+}
